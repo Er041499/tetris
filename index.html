@@ -690,12 +690,13 @@
             <button type="button" id="btnSoftDrop" class="control control--text"><i class="icon down" aria-hidden="true"></i> Ускорить падение</button>
         </div>
     </main>
-    <div id="musicPlayer" hidden></div>
+    <audio id="musicPlayer" preload="none" loop></audio>
     <dialog class="dialog" id="musicDialog" aria-labelledby="musicHeading">
         <div class="dialog-head"><h2 id="musicHeading">Фоновая музыка</h2><button class="tool" id="musicClose" type="button" aria-label="Закрыть">×</button></div>
         <button class="music-option" data-track="" aria-pressed="true">Выключена</button>
-        <button class="music-option" data-track="Ce-jwZ39JzE" aria-pressed="false"><span>Mommy Comforts You From Bullying<small>Mommy ASMR</small></span></button>
-        <button class="music-option" data-track="Ts5ZiojkOe4" aria-pressed="false"><span>Let Go<small>Ark Patrol · Veronika Redd</small></span></button>
+        <button class="music-option" data-track="./assets/audio/mommy-comforts.mp3" aria-pressed="false"><span>Mommy Comforts You From Bullying<small>Mommy ASMR</small></span></button>
+        <button class="music-option" data-track="./assets/audio/ark-patrol-let-go.mp3" aria-pressed="false"><span>Let Go<small>Ark Patrol · Veronika Redd</small></span></button>
+        <p id="musicMessage" role="status"></p>
     </dialog>
 
     <dialog id="controlsModal" class="dialog" aria-labelledby="helpTitle">
@@ -1441,22 +1442,34 @@
             });
         }
         document.getElementById('musicClose').addEventListener('click', () => musicDialog.close());
+        let musicRequest = 0;
+        const musicMessage = document.getElementById('musicMessage');
+        function markMusicChoice(src) {
+            for (const item of tracks) item.setAttribute('aria-pressed', String(item.dataset.track === src));
+            for (const button of musicButtons) button.toggleAttribute('data-active', Boolean(src));
+        }
         for (const track of tracks) {
-            track.addEventListener('click', () => {
-                const id = track.dataset.track;
-                if (track.getAttribute('aria-pressed') !== 'true') {
-                    musicPlayer.replaceChildren();
-                    if (id) {
-                        const frame = document.createElement('iframe');
-                        frame.title = track.textContent;
-                        frame.allow = 'autoplay; encrypted-media';
-                        frame.referrerPolicy = 'strict-origin-when-cross-origin';
-                        frame.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&loop=1&playlist=' + id;
-                        musicPlayer.append(frame);
+            track.addEventListener('click', async () => {
+                const src = track.dataset.track;
+                const request = ++musicRequest;
+                musicMessage.textContent = '';
+                if (!src) {
+                    musicPlayer.pause();
+                    musicPlayer.removeAttribute('src');
+                    musicPlayer.load();
+                } else {
+                    if (musicPlayer.getAttribute('src') !== src) musicPlayer.src = src;
+                    try {
+                        await musicPlayer.play();
+                    } catch {
+                        if (request !== musicRequest) return;
+                        markMusicChoice('');
+                        musicMessage.textContent = 'Не удалось включить трек. Нажми на него ещё раз.';
+                        return;
                     }
-                    for (const item of tracks) item.setAttribute('aria-pressed', String(item === track));
-                    for (const button of musicButtons) button.toggleAttribute('data-active', Boolean(id));
                 }
+                if (request !== musicRequest) return;
+                markMusicChoice(src);
                 musicDialog.close();
             });
         }
