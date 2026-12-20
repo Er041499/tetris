@@ -617,6 +617,7 @@
                                 <div><dt>Уровень</dt><dd id="finalLevel">1</dd></div>
                                 <div><dt>Монеты за игру</dt><dd id="finalCoins">+0</dd></div>
                             </dl>
+                            <div id="syncNotice" role="status" style="font:14px/1.3 system-ui;color:#cfe8ff;overflow-wrap:anywhere"></div>
                             <button type="button" id="restartBtn" class="action action--primary">Играть снова</button>
                             <button type="button" id="homeBtn" class="action">Главный экран</button>
                         </div>
@@ -909,7 +910,13 @@
         }
 
         // Initialize Game
+        let roundKey = '';
+        let saveTimer;
+        let supportsSync = false;
         function initGame() {
+            clearTimeout(saveTimer);
+            roundKey=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+            document.getElementById('syncNotice').textContent='';
             cancelAnimationFrame(frameId);
             board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
             score = 0;
@@ -1106,6 +1113,10 @@
                 // Classic Scoring: 100, 300, 500, 800 * level
                 const scoreMap = [0, 100, 300, 500, 800];
                 score += scoreMap[linesCleared] * level;
+                if (supportsSync && score > highScore && tg && tg.initData) {
+                    clearTimeout(saveTimer);
+                    saveTimer=setTimeout(()=>saveRound(false),1200);
+                }
 
                 if (score > highScore) {
                     highScore = score;
@@ -1147,7 +1158,8 @@
             pauseOverlay.classList.add('hidden');
             gameOverOverlay.classList.remove('hidden');
             syncControlState();
-            submitScore();
+            clearTimeout(saveTimer);
+            saveRound(true);
         }
 
         // Render Functions
@@ -1503,17 +1515,46 @@
             // text/plain (без заголовков) — чтобы браузер не делал preflight-запрос к Apps Script
             const r = await fetch(API_URL, {
                 method: 'POST',
+                keepalive: payload.action !== 'top',
                 body: JSON.stringify(Object.assign({ initData: tg ? tg.initData : '' }, payload))
             });
-            return r.json();
+            if (!r.ok) throw Error('network');
+            const result = await r.json();
+            if (result.build === 'neon-profile-5') supportsSync=true;
+            return result;
         }
 
-        async function submitScore() {
-            if (!tg || score <= 0) return;
+        async function saveRound(final) {
+            const info=document.getElementById('syncNotice');
+            const key=roundKey;
+            if (!score || !lines) {
+                if(final) info.textContent='Чтобы попасть в рейтинг, собери линию.';
+                return;
+            }
+            if(!tg || !tg.initData) {
+                if(final) info.textContent='Только на устройстве. Запусти игру через бота для записи в рейтинг.';
+                return;
+            }
+            if(final) info.textContent='Сохраняю в рейтинг…';
+            const payload={action:final?'submit':'checkpoint',score,lines,gameId:key};
             try {
-                const res = await api({ action: 'submit', score: score, lines: lines });
-                if (res.ok && res.best > highScore) { highScore = res.best; updateStats(); }
-            } catch (e) {}
+                const res=await api(payload);
+                if(res.ok && res.best>highScore){
+                    highScore=res.best;
+                    localStorage.setItem('tetris_high_score',String(highScore));
+                    updateStats();
+                }
+                if(!final || key!==roundKey)return;
+                if(!res.ok){
+                    info.textContent=res.error==='auth'?'Профиль не подтверждён. Открой игру заново через бота.':
+                        res.error==='run_prepareBot'?'Сервер не готов. Запусти prepareBot в Apps Script.':
+                        'Запись не подтверждена. Проверь версию Apps Script.';
+                } else {
+                    info.textContent='Сохранено в рейтинге · рекорд '+res.best;
+                }
+            } catch(e) {
+                if(final && key===roundKey) info.textContent='Нет подтверждения от сервера. Проверь рейтинг.';
+            }
         }
 
         async function openLeaderboard() {
@@ -1528,6 +1569,7 @@
                 const res = await api({ action: 'top' });
                 list.replaceChildren();
                 status.textContent = res.top.length ? '' : 'Пока нет результатов';
+                if(!res.me && res.profile==='auth')me.textContent='Не удалось подтвердить профиль Telegram.';
                 if (res.me) me.textContent = 'Ваше место: #' + res.me.rank + ' · рекорд ' + res.me.best;
                 res.top.forEach(function (p, i) {
                     const li = document.createElement('li');
