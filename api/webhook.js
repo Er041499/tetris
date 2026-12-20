@@ -10,11 +10,28 @@ async function acknowledge(token, id) {
 }
 
 module.exports = async (req, res) => {
-  if (req.method !== 'POST') return res.status(200).send('ok');
+  if (req.method === 'GET') return res.status(200).send('neon-menu-1');
+  if (req.method !== 'POST') return res.status(405).end();
   const started = Date.now();
   try {
     const u = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
     if (!Number.isSafeInteger(u?.update_id)) return res.status(400).send('Invalid update');
+    // Telegram executes this method from the webhook response.
+    // No Google Sheets request, no outbound bot request for the start menu.
+    const m = u.message;
+    if (m?.chat?.type === 'private' && Number.isSafeInteger(m.chat.id) &&
+        /^\/(?:start|help|menu)(?:@\w+)?(?:\s|$)/i.test(m.text || '')) {
+      console.log('private menu');
+      return res.status(200).json({
+        method: 'sendMessage',
+        chat_id: m.chat.id,
+        text: '🎮 NEON TETRIS\nВыбери действие:',
+        reply_markup: {inline_keyboard: [
+          [{text:'▶️ Играть',web_app:{url:'https://er041499.github.io/tetris/Tetris-Skins-FX/'}}],
+          [{text:'🏆 Лидерборд',callback_data:'top'},{text:'📊 Мой результат',callback_data:'me'}]
+        ]}
+      });
+    }
     const token = process.env.BOT_TOKEN?.trim();
     const id = u.callback_query?.id;
     const ackAtEdge = Boolean(token && id);
@@ -26,7 +43,11 @@ module.exports = async (req, res) => {
       ackAtEdge ? acknowledge(token, id) : null
     ]);
     const result = await response.json();
-    if (!response.ok || !result.ok) throw new Error();
+    if (!response.ok || !result.ok) {
+      const reason = String(result.error || 'no_code').replace(/[^a-z_0-9]/gi,'').slice(0,40);
+      console.warn('Apps Script status', response.status, reason);
+      throw new Error();
+    }
     return res.status(200).send('ok');
   } catch (_) {
     console.error('Apps Script delivery failed');
