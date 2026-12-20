@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#080714">
-    <title>Neon Tetris</title>
+    <meta name="theme-color" content="#070d48">
+    <title>Neon Tetris · Рождественское издание</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,18 +12,16 @@
     <style>
         :root {
             color-scheme: dark;
-            --page: #080714;
-            --surface: #151029;
-            --raised: #201635;
-            --line: #635187;
-            --text: #f8f4ff;
-            --muted: #c9bce7;
-            --ion: #81faff;
-            --amber: #ffd07e;
-            --coral: #ff99d7;
-            --mono: 'IBM Plex Mono', monospace;
-            --display: LaunchDisplay, 'Arial Narrow', Rubik, system-ui, sans-serif;
-            --orbital-art: url('./assets/orbital-station.webp');
+            --page: #070d48;
+            --surface: #0c1e48;
+            --raised: #1b3565;
+            --line: #466199;
+            --text: #f6fbff;
+            --muted: #c1d8ff;
+            --ion: #a4ecff;
+            --amber: #ffda78;
+            --coral: #ff9aa0;
+            --mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
             --safe-top: max(14px, calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 8px));
             --safe-bottom: max(12px, var(--tg-safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px), env(safe-area-inset-bottom));
             --available-height: calc(var(--tg-viewport-stable-height, 100dvh) - var(--safe-top) - var(--safe-bottom));
@@ -46,17 +44,6 @@
                 var(--safe-bottom)
                 max(12px, var(--tg-safe-area-inset-left, 0px));
         }
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            background:
-                linear-gradient(180deg, #0b071ca8 0%, #0b071c22 28%, #0b071c33 70%, #0b071cc9 100%),
-                var(--orbital-art) center / cover no-repeat,
-                radial-gradient(ellipse at 28% 48%, #6e2866, #16123d 62%, #090716);
-        }
-
         button {
             appearance: none;
             font: inherit;
@@ -95,31 +82,6 @@
             box-shadow: inset 0 1px #c7a1ff35, 0 12px 30px #08021865;
         }
         .brand { display: flex; align-items: center; min-width: 0; gap: 12px; }
-        .brand-mark {
-            display: grid;
-            place-items: center;
-            width: 37px;
-            height: 37px;
-            flex: 0 0 auto;
-            border: 1px solid #be80ff;
-            background: radial-gradient(ellipse at 50% 0%, #693d88, #1b102c);
-            border-radius: 8px;
-            transform: rotate(-8deg);
-        }
-        .brand-mark span {
-            width: 7px;
-            height: 7px;
-            margin: -8px 16px 0 0;
-            background: var(--ion);
-            box-shadow: 8px 0 var(--ion), 16px 0 var(--ion), 8px 8px var(--ion);
-            filter: drop-shadow(0 0 5px #81faff95);
-        }
-        h1 {
-            font: italic 900 clamp(20px, 5vw, 37px)/.9 var(--display);
-            letter-spacing: .015em;
-            white-space: nowrap;
-        }
-        h1 span { color: var(--ion); text-shadow: 0 0 14px #6bf6ff75; }
         .toolbar { display: flex; align-items: center; gap: 6px; }
         .tool {
             min-height: 42px;
@@ -388,7 +350,6 @@
             .brand { gap: 6px; }
             .brand h1 { font-size: clamp(16px, 4.1vw, 22px); }
             .brand-mark { width: 28px; height: 28px; border-radius: 6px; }
-            .brand-mark span { transform: scale(.7); }
             .toolbar { gap: 4px; }
             .tool { min-width: 38px; min-height: 38px; padding: 0 5px; }
             .tool-label { display: none; }
@@ -418,7 +379,6 @@
                 background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #15122a calc(10% - 1px) 10%);
             }
             .controls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; padding: 6px 0 0; }
-            body::before { background-position: center, 37% center, center; }
         }
 
         @media (max-width: 350px) {
@@ -482,83 +442,23 @@
         }
 
         @font-face { font-family: LaunchDisplay; src: url('./assets/fonts/display.woff2') format('woff2'); font-style: italic; font-weight: 900; font-display: swap; }
-        .icon { display: inline-block; width: 19px; height: 19px; background: currentColor; mask: var(--glyph) center / contain no-repeat; flex: none; }
-        .icon.trophy { --glyph: url('./assets/icons/trophy.svg'); }
-        .icon.circle-help { --glyph: url('./assets/icons/circle-help.svg'); }
-        .icon.volume { --glyph: url('./assets/icons/volume-2.svg'); }
-        .icon.pause { --glyph: url('./assets/icons/pause.svg'); }
-        .icon.square { --glyph: url('./assets/icons/square.svg'); }
-        .icon.play { --glyph: url('./assets/icons/play.svg'); }
-        .icon.down { --glyph: url('./assets/icons/arrow-down.svg'); }
-        .icon.arrow-left { --glyph: url('./assets/icons/arrow-left.svg'); }
-        .icon.arrow-right { --glyph: url('./assets/icons/arrow-right.svg'); }
-        .icon.rotate-cw { --glyph: url('./assets/icons/rotate-cw.svg'); }
-
-        #soundToggleBtn[aria-pressed="false"] .volume { --glyph: url('./assets/icons/volume-x.svg'); }
-        #pauseBtnHeader[aria-pressed="true"] .pause { --glyph: url('./assets/icons/play.svg'); }
+        .icon {
+            width: 19px;
+            height: 19px;
+            flex: none;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .icon .alternate, [aria-pressed="false"] .volume .normal, [aria-pressed="true"] .pause .normal { display: none; }
+        [aria-pressed="false"] .volume .alternate, [aria-pressed="true"] .pause .alternate { display: inline; }
         .control:disabled, .tool:disabled { opacity: .45; cursor: default; }
         .control.is-held { --key-top: #32607b; color: #c8ffff; transform: translateY(2px); }
         #btnSoftDrop { display: flex; align-items: center; justify-content: center; gap: 5px; }
         #btnLeft, #btnRight, #btnSoftDrop { touch-action: none; user-select: none; }
-        .masthead { background: #141324ed; border: 1px solid #8b7d9a55; border-radius: 14px; }
-        .toolbar .tool { border: 1px solid transparent; background: transparent; border-radius: 9px; }
-        .toolbar .tool:hover:enabled { background: #ffffff18; border-color: #ffffff40; }
-        .toolbar .tool--ranking { background: #ffe4a91c; color: #ffdaa0; }
-        .lobby { width: min(100%, 1100px); }
         .lobby .machine, .lobby .controls, .lobby #pauseBtnHeader, .lobby #endGameBtnHeader { display: none; }
-        .launch {
-            position: relative; isolation: isolate; flex: 1; display: flex; align-items: flex-end;
-            min-height: 0; margin-top: 12px; overflow: auto; border-radius: 22px;
-            border: 1px solid #c4a2ff45; padding: clamp(22px, 5vw, 72px);
-            background: linear-gradient(90deg, #100e26ee, #170c2b60 55%, transparent),
-                linear-gradient(0deg,#090715df,transparent 62%), var(--orbital-art) 64% center / cover;
-        }
-        body:has(.lobby)::before { background: radial-gradient(ellipse at 60% 10%,#2c2044,#0c0b15 75%); }
-        @media (min-width: 1190px) {
-            .cabinet.lobby::before, .cabinet.lobby::after {
-                content: "";
-                position: fixed;
-                top: 0;
-                bottom: 0;
-                width: calc((100% - 1100px) / 2);
-                z-index: -1;
-                pointer-events: none;
-                background-position: center;
-                background-repeat: no-repeat;
-                background-size: 100% 100%;
-            }
-            .cabinet.lobby::before {
-                left: 0;
-                background-image: linear-gradient(90deg, transparent 78%, #101022aa), url('./assets/chart-left.webp');
-            }
-            .cabinet.lobby::after {
-                right: 0;
-                background-image: linear-gradient(270deg, transparent 78%, #101022aa), url('./assets/chart-right.webp');
-            }
-        }
-        .launch-content { margin: auto 0; }
-        .mode { font: 600 12px var(--mono); color: #a9f6ef; display: flex; align-items: center; gap: 9px; }
-        .mode::before { content: ''; width: 21px; height: 2px; background: currentColor; }
-        #startTitle { margin: 18px 0 21px; font: italic 900 clamp(76px,12vw,158px)/.76 LaunchDisplay, sans-serif; letter-spacing: -.025em; }
-        #startTitle span { display: block; color: #9ff7ea; }
-        .launch-description { max-width: 31ch; color: #e5deef; line-height: 1.5; }
-        .launch-play { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 14px 24px; background: #a2f7e9; border: 0; border-radius: 10px; color: #102326; font-weight: 700; box-shadow: 0 4px 0 #4a938b; }
-        .launch-play:hover { background: #c2fff5; }
-        .launch-play:active { transform: translateY(2px); }
-        .launch-best { position: absolute; bottom: 24px; right: 24px; display: flex; gap: 10px; align-items: center; padding: 10px 16px; border: 1px solid #ffffff35; border-radius: 32px; background: #141023e8; font-size: 13px; }
-        .launch-best .icon, .launch-best strong { color: var(--amber); }
-        @media (max-width: 600px) {
-            .launch { flex-direction: column; align-items: flex-start; justify-content: flex-end; background-position: center,center,68% center; }
-            .launch-content { margin: auto 0 0; }
-            .launch-best { position: static; margin-top: 22px; }
-        }
-        @media (max-height: 540px) and (orientation: landscape) {
-            .cabinet.lobby { display: flex; min-height: 300px; }
-            .launch { padding: 16px 25px; }
-            #startTitle { font-size: 52px; margin: 8px 0; }
-            #startTitle span { display: inline; }
-            .launch-play { margin-top: 10px; }
-        }
         .music-open { margin-top: 10px; max-width: 100%; padding: 9px 12px; border: 1px solid #77669b; border-radius: 9px; background: #211732; color: #e0dbeb; }
         .side .music-open { width: 100%; padding-inline: 2px; font-size: 12px; }
         .music-open[data-active] { border-color: #8adacf; color: #a2f7e9; }
@@ -569,42 +469,126 @@
         .music-option small { display: block; color: #c6bed3; margin-top: 3px; }
     </style>
     <link rel="stylesheet" href="./assets/match.css">
+    <link rel="stylesheet" href="./assets/christmas.css">
+    <link rel="stylesheet" href="./assets/shop.css">
+    <script defer src="./assets/snow.js"></script>
 </head>
 <body>
+    <!-- Local SVG sprite for file:// and Telegram. Lucide ISC, see assets/icons/LICENSE. -->
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="icon-trophy" viewBox="0 0 24 24">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </symbol>
+        <symbol id="icon-circle-help" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <path d="M12 17h.01" />
+        </symbol>
+        <symbol id="icon-volume-2" viewBox="0 0 24 24">
+            <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+            <path d="M16 9a5 5 0 0 1 0 6" />
+            <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+        </symbol>
+        <symbol id="icon-volume-x" viewBox="0 0 24 24">
+            <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+            <line x1="22" x2="16" y1="9" y2="15" />
+            <line x1="16" x2="22" y1="9" y2="15" />
+        </symbol>
+        <symbol id="icon-play" viewBox="0 0 24 24">
+            <polygon points="6 3 20 12 6 21 6 3" />
+        </symbol>
+        <symbol id="icon-pause" viewBox="0 0 24 24">
+            <rect x="14" y="4" width="4" height="16" rx="1" />
+            <rect x="6" y="4" width="4" height="16" rx="1" />
+        </symbol>
+        <symbol id="icon-square" viewBox="0 0 24 24">
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+        </symbol>
+        <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+            <path d="m12 19-7-7 7-7" />
+            <path d="M19 12H5" />
+        </symbol>
+        <symbol id="icon-rotate-cw" viewBox="0 0 24 24">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+        </symbol>
+        <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+        </symbol>
+        <symbol id="icon-arrow-down" viewBox="0 0 24 24">
+            <path d="M12 5v14" />
+            <path d="m19 12-7 7-7-7" />
+        </symbol>
+    </svg>
+    <canvas id="snowfall" aria-hidden="true"></canvas>
     <main class="cabinet lobby">
         <header class="masthead">
             <div class="brand">
-                <div class="brand-mark" aria-hidden="true"><span></span></div>
+                <svg class="brand-mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+                    <path fill="#ffcd4b" d="M16 0h4v3h3v3h-3v3h-4V6h-3V3h3z"/>
+                    <path fill="#16825c" d="M14 9h8v5h4v5h-3v3h5v4h4v6H4v-6h4v-4h5v-3h-3v-5h4z"/>
+                    <path fill="#3de18c" d="M14 9h6v4h-3v4h-7v-3h4zM12 19h10v3h-5v3h-5v3H4v-2h4v-4h4z"/>
+                    <path fill="#fff" d="M10 14h4v3h-4zM20 19h6v3h-6zM4 26h4v3H4z"/>
+                    <path fill="#ff4854" d="M18 13h4v4h-4zM11 22h4v4h-4zM23 25h4v4h-4z"/>
+                    <path fill="#ffd253" d="M16 32h4v4h-4zM16 26h4v4h-4z"/>
+                </svg>
                 <h1><span>NEON</span> TETRIS</h1>
             </div>
             <nav class="toolbar" aria-label="Действия">
                 <button type="button" id="lbBtn" class="tool tool--ranking" aria-label="Лидерборд" title="Лидерборд">
-                    <i class="icon trophy" aria-hidden="true"></i><span class="tool-label">Лидерборд</span>
+                    <svg class="icon trophy" aria-hidden="true"><use class="normal" href="#icon-trophy"/></svg><span class="tool-label">Лидерборд</span>
+                </button>
+                <button type="button" id="snowToggle" class="tool" aria-label="Снегопад" aria-pressed="true" title="Снегопад">
+                    <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
+                        <path id="crystal" d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3"/>
+                        <use href="#crystal" transform="rotate(60 12 12)"/><use href="#crystal" transform="rotate(120 12 12)"/>
+                    </svg>
                 </button>
                 <button type="button" id="controlsModalBtn" class="tool" aria-label="Управление" title="Управление">
-                    <i class="icon circle-help" aria-hidden="true"></i>
+                    <svg class="icon circle-help" aria-hidden="true"><use class="normal" href="#icon-circle-help"/></svg>
                 </button>
                 <button type="button" id="soundToggleBtn" class="tool" aria-label="Звук" aria-pressed="true" title="Звук">
-                    <i class="icon volume" aria-hidden="true"></i>
+                    <svg class="icon volume" aria-hidden="true"><use class="normal" href="#icon-volume-2"/><use class="alternate" href="#icon-volume-x"/></svg>
                 </button>
                 <button type="button" id="pauseBtnHeader" class="tool" aria-label="Пауза" aria-pressed="false" title="Пауза" disabled>
-                    <i class="icon pause" aria-hidden="true"></i>
+                    <svg class="icon pause" aria-hidden="true"><use class="normal" href="#icon-pause"/><use class="alternate" href="#icon-play"/></svg>
                 </button>
                 <button type="button" id="endGameBtnHeader" class="tool" aria-label="Завершить игру" title="Завершить игру" disabled>
-                    <i class="icon square" aria-hidden="true"></i>
+                    <svg class="icon square" aria-hidden="true"><use class="normal" href="#icon-square"/></svg>
                 </button>
             </nav>
         </header>
 
         <section id="startOverlay" class="launch" aria-labelledby="startTitle">
             <div class="launch-content">
-                <p class="mode">Классический режим</p>
-                <h2 id="startTitle">NEON <span>TETRIS</span></h2>
-                <p class="launch-description">Собирай линии. Ускоряйся с каждым уровнем. Побей свой рекорд.</p>
-                <button type="button" id="startBtn" class="launch-play"><i class="icon play" aria-hidden="true"></i>Начать игру</button>
-                <button class="music-open" type="button" aria-haspopup="dialog" aria-controls="musicDialog">♫ Музыка</button>
+                <h2 id="startTitle"><img src="./assets/winter-title.svg" alt="Neon Tetris" width="654" height="354"></h2>
+                <p class="edition">Рождественское издание</p>
+                <div class="menu">
+                    <button type="button" id="startBtn" class="launch-play">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3 1h4v2h3v2h3v2h3v2h2v2h-2v2h-3v2h-3v2H7v2H3z"/></svg>
+                        Начать игру
+                    </button>
+                    <button class="shop-open" type="button" aria-haspopup="dialog" aria-controls="skinShop">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 8h16l1 13H3z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/>
+                        </svg>
+                        Магазин
+                    </button>
+                </div>
+                <div class="launch-meta">
+                    <button class="music-open" type="button" aria-haspopup="dialog" aria-controls="musicDialog">
+                        <svg width="19" height="19" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 4h4V3h4V2h5v13h-2v2h-5v-2h-1v-3h2v-1h3V6h-4v1H9v10H7v2H2v-2H1v-3h2v-1h3z"/></svg>
+                        Музыка
+                    </button>
+                    <div class="launch-best"><svg class="icon trophy" aria-hidden="true"><use class="normal" href="#icon-trophy"/></svg>Личный рекорд <strong id="launchBest">0</strong></div>
+                </div>
             </div>
-            <div class="launch-best"><i class="icon trophy" aria-hidden="true"></i><span>Личный рекорд</span><strong id="launchBest">0</strong></div>
         </section>
 
         <div class="machine">
@@ -618,6 +602,7 @@
                         <div class="screen-inner">
                             <h2 id="pauseTitle"><span>Пауза</span></h2>
                             <button type="button" id="resumeBtn" class="action action--primary">Продолжить</button>
+                            <button type="button" class="action shop-open" aria-haspopup="dialog" aria-controls="skinShop">Магазин скинов</button>
                             <button type="button" id="restartPauseBtn" class="action">Заново</button>
                             <button type="button" id="endGamePauseBtn" class="action action--danger">Завершить игру</button>
                         </div>
@@ -630,7 +615,9 @@
                                 <div><dt>Счёт</dt><dd id="finalScore">0</dd></div>
                                 <div><dt>Линии</dt><dd id="finalLines">0</dd></div>
                                 <div><dt>Уровень</dt><dd id="finalLevel">1</dd></div>
+                                <div><dt>Монеты за игру</dt><dd id="finalCoins">+0</dd></div>
                             </dl>
+                            <div id="syncNotice" role="status" style="font:14px/1.3 system-ui;color:#cfe8ff;overflow-wrap:anywhere"></div>
                             <button type="button" id="restartBtn" class="action action--primary">Играть снова</button>
                             <button type="button" id="homeBtn" class="action">Главный экран</button>
                         </div>
@@ -683,17 +670,57 @@
 
         <div class="controls" aria-label="Игровые кнопки">
             <button type="button" id="btnHold" class="control control--text" aria-label="Фигура в запас">Запас</button>
-            <button type="button" id="btnLeft" class="control" aria-label="Влево"><i class="icon arrow-left" aria-hidden="true"></i></button>
-            <button type="button" id="btnRotate" class="control" aria-label="Повернуть"><i class="icon rotate-cw" aria-hidden="true"></i></button>
-            <button type="button" id="btnRight" class="control" aria-label="Вправо"><i class="icon arrow-right" aria-hidden="true"></i></button>
+            <button type="button" id="btnLeft" class="control" aria-label="Влево"><svg class="icon arrow-left" aria-hidden="true"><use class="normal" href="#icon-arrow-left"/></svg></button>
+            <button type="button" id="btnRotate" class="control" aria-label="Повернуть"><svg class="icon rotate-cw" aria-hidden="true"><use class="normal" href="#icon-rotate-cw"/></svg></button>
+            <button type="button" id="btnRight" class="control" aria-label="Вправо"><svg class="icon arrow-right" aria-hidden="true"><use class="normal" href="#icon-arrow-right"/></svg></button>
             <button type="button" id="btnHardDrop" class="control control--text control--primary" aria-label="Мгновенный сброс">Сброс</button>
-            <button type="button" id="btnSoftDrop" class="control control--text"><i class="icon down" aria-hidden="true"></i> Ускорить падение</button>
+            <button type="button" id="btnSoftDrop" class="control control--text"><svg class="icon down" aria-hidden="true"><use class="normal" href="#icon-arrow-down"/></svg> Ускорить падение</button>
         </div>
     </main>
+    <dialog id="skinShop" aria-labelledby="shopTitle">
+        <div class="shop-head">
+            <button type="button" id="shopBack" aria-label="К списку скинов" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"/></svg>
+            </button>
+            <svg class="shop-mark" viewBox="0 0 40 40" aria-hidden="true">
+                <path fill="#aabfff" d="M20 1 37 10 20 19 3 10Z"/>
+                <path fill="#57d4ff" d="M2 13 18 22V39L2 30Z"/>
+                <path fill="#9466ff" d="M38 13 22 22V39L38 30Z"/>
+                <path fill="#fff" d="M30 0 32 5 37 7 32 9 30 14 28 9 23 7 28 5Z"/>
+            </svg>
+            <h2 id="shopTitle">Магазин скинов</h2>
+            <div class="wallet" aria-label="Баланс"><i class="coin"></i><strong id="coins">150</strong></div>
+            <button type="button" id="shopClose" aria-label="Закрыть магазин" autofocus>×</button>
+        </div>
+        <div id="shopCatalog">
+            <div class="shop-tools">
+                <div class="shop-tabs">
+                    <button type="button" id="shopAll" aria-pressed="true">Витрина</button>
+                    <button type="button" id="shopOwned" aria-pressed="false">Коллекция</button>
+                </div>
+                <p class="earn-tip">+10 <i class="coin"></i> за линию</p>
+            </div>
+            <div class="shop-grid"></div>
+        </div>
+        <section id="shopDetail" hidden>
+            <div class="stage">
+                <canvas aria-label="Примерка скина"></canvas>
+                <button type="button" id="piecePrev" aria-label="Предыдущая фигура"><svg class="icon"><use href="#icon-arrow-left"/></svg></button>
+                <button type="button" id="pieceNext" aria-label="Следующая фигура"><svg class="icon"><use href="#icon-arrow-right"/></svg></button>
+            </div>
+            <div class="shape-rail" role="group" aria-label="Фигуры для примерки"></div>
+            <div class="shop-detail-info">
+                <div><h3></h3><p></p></div>
+                <button id="shopAction" type="button"></button>
+            </div>
+        </section>
+        <div id="shopNotice" role="status"></div>
+    </dialog>
     <audio id="musicPlayer" preload="none" loop></audio>
     <dialog class="dialog" id="musicDialog" aria-labelledby="musicHeading">
         <div class="dialog-head"><h2 id="musicHeading">Фоновая музыка</h2><button class="tool" id="musicClose" type="button" aria-label="Закрыть">×</button></div>
         <button class="music-option" data-track="" aria-pressed="true">Выключена</button>
+        <button class="music-option" data-track="./assets/audio/winter-waltz.wav" aria-pressed="false"><span>Зимний вальс<small>Рождественская шкатулка</small></span></button>
         <button class="music-option" data-track="./assets/audio/mommy-comforts.mp3" aria-pressed="false"><span>Mommy Comforts You From Bullying<small>Mommy ASMR</small></span></button>
         <button class="music-option" data-track="./assets/audio/ark-patrol-let-go.mp3" aria-pressed="false"><span>Let Go<small>Ark Patrol · Veronika Redd</small></span></button>
         <p id="musicMessage" role="status"></p>
@@ -790,13 +817,13 @@
 
         // Tetromino shapes and arcade display colors
         const SHAPES = {
-            I: { shape: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], color: '#63d5dd' },
-            J: { shape: [[1,0,0],[1,1,1],[0,0,0]], color: '#698df5' },
-            L: { shape: [[0,0,1],[1,1,1],[0,0,0]], color: '#ff844d' },
-            O: { shape: [[1,1],[1,1]], color: '#f5cb49' },
-            S: { shape: [[0,1,1],[1,1,0],[0,0,0]], color: '#97ce63' },
-            T: { shape: [[0,1,0],[1,1,1],[0,0,0]], color: '#bc88ec' },
-            Z: { shape: [[1,1,0],[0,1,1],[0,0,0]], color: '#fd7499' }
+            I: { shape: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], color: '#50defa' },
+            J: { shape: [[1,0,0],[1,1,1],[0,0,0]], color: '#6095ff' },
+            L: { shape: [[0,0,1],[1,1,1],[0,0,0]], color: '#ff904c' },
+            O: { shape: [[1,1],[1,1]], color: '#ffce46' },
+            S: { shape: [[0,1,1],[1,1,0],[0,0,0]], color: '#3ed688' },
+            T: { shape: [[0,1,0],[1,1,1],[0,0,0]], color: '#bf8cff' },
+            Z: { shape: [[1,1,0],[0,1,1],[0,0,0]], color: '#ff5264' }
         };
 
         const KEYS = ['I', 'J', 'L', 'O', 'S', 'T', 'Z'];
@@ -842,8 +869,6 @@
         let holdPiece = null;
         let canHold = true;
 
-        let particles = [];
-
         highScoreText.innerText = highScore;
         document.getElementById('launchBest').textContent = highScore;
 
@@ -885,7 +910,13 @@
         }
 
         // Initialize Game
+        let roundKey = '';
+        let saveTimer;
+        let supportsSync = false;
         function initGame() {
+            clearTimeout(saveTimer);
+            roundKey=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+            document.getElementById('syncNotice').textContent='';
             cancelAnimationFrame(frameId);
             board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
             score = 0;
@@ -898,7 +929,7 @@
             isPlaying = true;
             holdPiece = null;
             canHold = true;
-            particles = [];
+            gameFX.reset();
 
             updateStats();
             nextPiece = createPiece(getNextPieceType());
@@ -922,16 +953,7 @@
             drawSideBox(holdCtx, holdPiece);
 
             // Check Game Over
-            if (collide(board, currentPiece)) {
-                gameOver = true;
-                isPlaying = false;
-                sound.gameOver();
-                document.getElementById('finalScore').innerText = score;
-                document.getElementById('finalLines').innerText = lines;
-                document.getElementById('finalLevel').innerText = level;
-                gameOverOverlay.classList.remove('hidden');
-                submitScore();
-            }
+            if (collide(board, currentPiece)) return endGame();
             syncControlState();
         }
 
@@ -1003,11 +1025,12 @@
 
         function hardDrop() {
             if (!isPlaying || isPaused) return;
+            const startRow = currentPiece.y;
             while (!collide(board, currentPiece)) {
                 currentPiece.y++;
             }
             currentPiece.y--;
-            mergePiece();
+            mergePiece(currentPiece.y - startRow);
             sound.hardDrop();
             
             // Trigger visual feedback screen shake
@@ -1037,7 +1060,8 @@
         }
 
         // Merge piece to grid board
-        function mergePiece() {
+        function mergePiece(dropDistance = 0) {
+            gameFX.land(currentPiece, dropDistance);
             const m = currentPiece.matrix;
             for (let y = 0; y < m.length; ++y) {
                 for (let x = 0; x < m[y].length; ++x) {
@@ -1077,12 +1101,7 @@
             const linesCleared = clearingRows.length;
             if (linesCleared > 0) {
                 sound.clearLine();
-                // Create particle explosions for cleared cells
-                clearingRows.forEach(rowY => {
-                    for (let x = 0; x < COLS; x++) {
-                        createParticles(x * BLOCK_SIZE + BLOCK_SIZE/2, rowY * BLOCK_SIZE + BLOCK_SIZE/2, board[rowY][x].color);
-                    }
-                });
+                gameFX.clearRows(clearingRows, linesCleared * skinShop.perLine);
 
                 clearingRows.sort((a, b) => a - b).forEach(rowY => {
                     const row = board.splice(rowY, 1)[0].fill(null);
@@ -1090,9 +1109,14 @@
                 });
 
                 lines += linesCleared;
+                skinShop.earn(linesCleared);
                 // Classic Scoring: 100, 300, 500, 800 * level
                 const scoreMap = [0, 100, 300, 500, 800];
                 score += scoreMap[linesCleared] * level;
+                if (supportsSync && score > highScore && tg && tg.initData) {
+                    clearTimeout(saveTimer);
+                    saveTimer=setTimeout(()=>saveRound(false),1200);
+                }
 
                 if (score > highScore) {
                     highScore = score;
@@ -1104,19 +1128,6 @@
                 dropInterval = Math.max(100, 1000 - (level - 1) * 85);
 
                 updateStats();
-            }
-        }
-
-        function createParticles(x, y, color) {
-            for (let i = 0; i < 6; i++) {
-                particles.push({
-                    x: x,
-                    y: y,
-                    vx: (Math.random() - 0.5) * 8,
-                    vy: (Math.random() - 0.5) * 8,
-                    life: 1.0,
-                    color: color
-                });
             }
         }
 
@@ -1142,15 +1153,17 @@
             document.getElementById('finalScore').innerText = score;
             document.getElementById('finalLines').innerText = lines;
             document.getElementById('finalLevel').innerText = level;
+            document.getElementById('finalCoins').textContent = '+' + lines * skinShop.perLine;
             
             pauseOverlay.classList.add('hidden');
             gameOverOverlay.classList.remove('hidden');
             syncControlState();
-            submitScore();
+            clearTimeout(saveTimer);
+            saveRound(true);
         }
 
         // Render Functions
-        function drawTile(context, x, y, size, color, isGhost = false) {
+        function drawTile(context, x, y, size, color, isGhost = false, skin = skinShop.active) {
             context.save();
             if (isGhost) {
                 context.globalAlpha = .6;
@@ -1158,24 +1171,29 @@
                 context.lineWidth = 1.5;
                 context.setLineDash([4, 3]);
                 context.strokeRect(x + 3, y + 3, size - 6, size - 6);
+            } else if (skin !== 'classic') {
+                skinShop.draw(context, x, y, size, color, skin);
             } else {
                 context.fillStyle = color;
                 context.fillRect(x + 1, y + 1, size - 2, size - 2);
-                context.fillStyle = '#ffffff80';
-                context.fillRect(x + 3, y + 3, size - 6, 2);
-                context.fillStyle = '#00000038';
-                context.beginPath();
-                context.moveTo(x + size - 2, y + size - 9);
-                context.lineTo(x + size - 2, y + size - 2);
-                context.lineTo(x + size - 9, y + size - 2);
-                context.fill();
+                // A frosted edge and a tiny glint keep the tile colours easy to read.
+                context.fillStyle = '#ffffff99';
+                context.fillRect(x + 2, y + 1, size - 4, 2);
+                context.fillStyle = '#ffffff45';
+                context.fillRect(x + 1, y + 3, 2, size - 6);
+                context.fillStyle = '#08174e55';
+                context.fillRect(x + 1, y + size - 4, size - 2, 3);
+                context.fillRect(x + size - 3, y + 3, 2, size - 7);
+                context.fillStyle = '#ffffffc9';
+                context.fillRect(x + 4, y + 5, 5, 1);
+                context.fillRect(x + 6, y + 3, 1, 5);
             }
             context.restore();
         }
 
         function drawBoard() {
             // Draw grid lines
-            ctx.strokeStyle = '#342c46';
+            ctx.strokeStyle = '#1c3558';
             ctx.lineWidth = 1;
             for (let x = BLOCK_SIZE; x < canvas.width; x += BLOCK_SIZE) {
                 ctx.beginPath();
@@ -1220,32 +1238,11 @@
             }
         }
 
-        function updateParticles() {
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.life -= 0.04;
-
-                if (p.life <= 0) {
-                    particles.splice(i, 1);
-                    continue;
-                }
-
-                ctx.save();
-                ctx.globalAlpha = p.life;
-                ctx.fillStyle = p.color;
-                ctx.shadowColor = p.color;
-                ctx.shadowBlur = 5;
-                ctx.fillRect(p.x, p.y, 4, 4);
-                ctx.restore();
-            }
-        }
-
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
             drawBoard();
+            if (isPlaying && !isPaused) gameFX.render();
 
             if (currentPiece && isPlaying) {
                 // 1. Draw Ghost Piece
@@ -1260,6 +1257,7 @@
                 }
 
                 // 2. Draw Active Falling Piece
+                if (!isPaused) gameFX.aura(currentPiece,skinShop.active);
                 for (let y = 0; y < m.length; ++y) {
                     for (let x = 0; x < m[y].length; ++x) {
                         if (m[y][x] !== 0) {
@@ -1269,7 +1267,6 @@
                 }
             }
 
-            updateParticles();
         }
 
         function update(time = 0) {
@@ -1285,7 +1282,7 @@
                 }
             }
 
-            draw();
+            if (!isPaused) draw();
             frameId = requestAnimationFrame(update);
         }
 
@@ -1306,7 +1303,7 @@
         const controlsDialog = document.getElementById('controlsModal');
         const leaderboardDialog = document.getElementById('lbModal');
         document.addEventListener('keydown', event => {
-            if (controlsDialog.open || leaderboardDialog.open || musicDialog.open) return;
+            if (document.querySelector('dialog[open]')) return;
             if (event.code === 'Space' && event.target instanceof HTMLButtonElement) return;
             sound.init(); // Initialize audio context on first user click/key press
 
@@ -1518,17 +1515,46 @@
             // text/plain (без заголовков) — чтобы браузер не делал preflight-запрос к Apps Script
             const r = await fetch(API_URL, {
                 method: 'POST',
+                keepalive: payload.action !== 'top',
                 body: JSON.stringify(Object.assign({ initData: tg ? tg.initData : '' }, payload))
             });
-            return r.json();
+            if (!r.ok) throw Error('network');
+            const result = await r.json();
+            if (result.build === 'neon-profile-5') supportsSync=true;
+            return result;
         }
 
-        async function submitScore() {
-            if (!tg || score <= 0) return;
+        async function saveRound(final) {
+            const info=document.getElementById('syncNotice');
+            const key=roundKey;
+            if (!score || !lines) {
+                if(final) info.textContent='Чтобы попасть в рейтинг, собери линию.';
+                return;
+            }
+            if(!tg || !tg.initData) {
+                if(final) info.textContent='Только на устройстве. Запусти игру через бота для записи в рейтинг.';
+                return;
+            }
+            if(final) info.textContent='Сохраняю в рейтинг…';
+            const payload={action:final?'submit':'checkpoint',score,lines,gameId:key};
             try {
-                const res = await api({ action: 'submit', score: score, lines: lines });
-                if (res.ok && res.best > highScore) { highScore = res.best; updateStats(); }
-            } catch (e) {}
+                const res=await api(payload);
+                if(res.ok && res.best>highScore){
+                    highScore=res.best;
+                    localStorage.setItem('tetris_high_score',String(highScore));
+                    updateStats();
+                }
+                if(!final || key!==roundKey)return;
+                if(!res.ok){
+                    info.textContent=res.error==='auth'?'Профиль не подтверждён. Открой игру заново через бота.':
+                        res.error==='run_prepareBot'?'Сервер не готов. Запусти prepareBot в Apps Script.':
+                        'Запись не подтверждена. Проверь версию Apps Script.';
+                } else {
+                    info.textContent='Сохранено в рейтинге · рекорд '+res.best;
+                }
+            } catch(e) {
+                if(final && key===roundKey) info.textContent='Нет подтверждения от сервера. Проверь рейтинг.';
+            }
         }
 
         async function openLeaderboard() {
@@ -1543,6 +1569,7 @@
                 const res = await api({ action: 'top' });
                 list.replaceChildren();
                 status.textContent = res.top.length ? '' : 'Пока нет результатов';
+                if(!res.me && res.profile==='auth')me.textContent='Не удалось подтвердить профиль Telegram.';
                 if (res.me) me.textContent = 'Ваше место: #' + res.me.rank + ' · рекорд ' + res.me.best;
                 res.top.forEach(function (p, i) {
                     const li = document.createElement('li');
@@ -1572,8 +1599,11 @@
             }).catch(function () {});
         }
 
-        // Initial Render Call
-        draw();
     </script>
+    <script src="./assets/materials.js"></script>
+    <script src="./assets/skins.js"></script>
+    <script src="./assets/shop.js"></script>
+    <script src="./assets/game-fx.js"></script>
+    <script>draw();</script>
 </body>
 </html>
