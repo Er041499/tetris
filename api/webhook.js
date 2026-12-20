@@ -1,7 +1,7 @@
 const APPS_URL = 'https://script.google.com/macros/s/AKfycbzppH9GrMwhwVgBG_ERQmmR79-mQADVjsRW0pwkoB-kaiP-qnWIWJUCbm1vM-OY2WnKZA/exec';
 const ENDPOINT = 'https://tetris-rho-lovat.vercel.app/api/webhook';
 const GAME = 'https://er041499.github.io/tetris/Tetris-Skins-FX/';
-const VERSION = 'neon-scores-2';
+const VERSION = 'neon-scores-3';
 
 function menu() {
   // Inline Web Apps receive Telegram initData. A callback_query does not.
@@ -41,7 +41,11 @@ section strong{font-size:36px;display:block;margin:4px 0 20px}section strong:las
 </main><script>
 const byId = id => document.getElementById(id);
 const tg = window.Telegram && window.Telegram.WebApp;
-const auth = tg && tg.initData || '';
+function signedData() {
+  if(tg && tg.initData)return tg.initData;
+  try {return new URLSearchParams(location.hash.slice(1)).get('tgWebAppData') || '';} catch(_){return '';}
+}
+let auth=signedData();
 let selected = '${view}', data = null, loading = false, failed = false;
 try { if(tg){tg.ready();tg.expand();} } catch(e){}
 function add(parent,tag,text) {
@@ -56,19 +60,30 @@ function render() {
   for(const id of ['top','me']) byId(id).setAttribute('aria-pressed',String(selected===id));
   byId('refresh').disabled=loading;
   status.textContent=failed?'Не удалось загрузить результаты. Нажми «Обновить».':loading?'Загружаю результаты…':'';
-  if(selected==='me' && !auth){
+  if(selected==='me' && !auth && !loading){
     status.textContent='Открой «Мой результат» в личном чате с ботом через /start.';
     return;
   }
   if(!data)return;
   if(selected==='me'){
     if(!data.me){
-      if(!failed && !loading) status.textContent='Результат не найден. Заверши партию с очками или открой меню заново через /start.';
+      if (!failed && !loading) {
+        const why={
+          missing:'Telegram не передал профиль. Открой меню бота в личном чате через /start.',
+          auth:'Сервер не подтвердил профиль Telegram. Закрой окно и открой его заново. Если ошибка повторяется, проверь BOT_TOKEN в Apps Script.',
+          no_score:'Профиль подтверждён. В таблице ещё нет результата этого аккаунта. Заверши партию с очками и дождись сохранения.',
+          legacy:'Старая версия сервера не вернула личный результат. Проверь публикацию neon-profile-5 в Apps Script.'
+        };
+        status.textContent=why[data.profile] || 'Не удалось получить профиль. Нажми «Обновить».';
+      }
       return;
     }
     box.hidden=false;
-    add(box,'div','Место в рейтинге');add(box,'strong','#'+data.me.rank);
+    add(box,'div','Место в рейтинге');add(box,'strong','#'+data.me.rank+(data.me.total?' из '+data.me.total:''));
     add(box,'div','Личный рекорд');add(box,'strong',String(data.me.best));
+    for (const [key,label] of [['lines','Линий в рекордной партии'],['level','Уровень в рекордной партии'],['games','Завершено партий']]) {
+      if(Number.isFinite(data.me[key])){add(box,'div',label);add(box,'strong',String(data.me[key]));}
+    }
     return;
   }
   if(!data.top.length && !loading && !failed)status.textContent='Пока нет результатов.';
@@ -79,7 +94,7 @@ function render() {
 }
 async function load(){
   if(loading)return;
-  loading=true; failed=false; render();
+  auth=signedData(); loading=true; failed=false; data=null; render();
   const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),22000);
   try{
     const result=await fetch('/api/webhook?scores=1',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -106,8 +121,10 @@ async function scores(req,res) {
   if(!result.ok)throw Error();
   const data = await result.json();
   if(!data.ok || !Array.isArray(data.top)) throw Error();
-  const me = initData && data.me ? {rank:data.me.rank,best:data.me.best} : null;
-  return res.status(200).json({ok:true,me,top:data.top.map(p=>({name:p.name,score:p.score}))});
+  const me = initData && data.me ? {rank:data.me.rank,best:data.me.best,
+    lines:data.me.lines,level:data.me.level,games:data.me.games,total:data.me.total} : null;
+  const profile = me ? 'found' : !initData ? 'missing' : data.profile || 'legacy';
+  return res.status(200).json({ok:true,me,profile,top:data.top.map(p=>({name:p.name,score:p.score}))});
 }
 
 async function acknowledge(id) {
