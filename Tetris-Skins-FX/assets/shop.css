@@ -28,6 +28,114 @@
 .launch-meta .music-open[data-active] { color: #76ffd1; }
 .action.shop-open { color: #ffe193; border-color: #cc9946; background: #403059; }
 
+/* Use the same six backgrounds as the showroom, cropped for the Mini App. */
+#unlock {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: hidden;
+    isolation: isolate;
+    border: 0;
+    padding: 0;
+    color: #fff;
+    background: #030716;
+    text-align: center;
+    cursor: pointer;
+    container-type: size;
+}
+#unlock::backdrop { background: #030716; }
+#unlock::before, #unlock::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+}
+#unlock::before {
+    left: 50%; top: 50%;
+    width: max(100%,151cqh);
+    height: max(100%,67cqw);
+    transform: translate(-50%,-50%);
+    background: url('./worlds.png') var(--atlas-x) var(--atlas-y) / 201.4% 303.5% no-repeat;
+}
+#unlock::after {
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 40%,#03041682 5%,#03041631 55%,#030416ba),
+        linear-gradient(#05082355,transparent 35%,#03031821 58%,#04061ad9 76%,#040516);
+}
+#unlock canvas {
+    position: absolute;
+    top: var(--safe-top); left: 0;
+    width: 100%; height: var(--available-height);
+    mask-image: linear-gradient(transparent, #000 6%, #000 68%, transparent 78%);
+    pointer-events: none;
+}
+.unlock-copy {
+    position: absolute;
+    top: calc(var(--safe-top) + var(--available-height)*.716);
+    width: 100%;
+    text-align: center;
+}
+#unlockResult {
+    display: flex; align-items: center; justify-content: center;
+    gap: 1em; margin: 0;
+    color: #ffdf94;
+    font-size: clamp(11px,min(3.7cqw,2.6cqh),21px);
+    font-weight: 800; text-transform: uppercase; letter-spacing: .2em;
+    text-shadow: 0 2px 9px #000;
+}
+#unlockResult::before, #unlockResult::after {
+    content: "";
+    width: 3.8em; height: .6em;
+    background: linear-gradient(90deg,transparent,#ffdf94);
+    clip-path: polygon(0 42%,84% 42%,92% 0,100% 50%,92% 100%,84% 58%,0 58%);
+}
+#unlockResult::after { transform: scaleX(-1); }
+#unlockName {
+    font: italic 900 clamp(22px,min(12cqw,8.4cqh),95px)/1.16 Rubik,system-ui,sans-serif;
+    margin: .04em 0 0;
+    padding: 0 .1em .11em;
+    letter-spacing: -.05em;
+    color: transparent;
+    background: linear-gradient(white 35%,var(--tone) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 .052em #131537) drop-shadow(0 0 20px #04051a);
+}
+#unlock button {
+    position: absolute;
+    bottom: calc(var(--safe-bottom) + var(--available-height)*.014);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 1.6em;
+    height: clamp(40px,6cqh,52px);
+    border-radius: 100px;
+    font-size: clamp(13px,2cqh,18px);
+    background: #080a20c9;
+    border-color: #e0e8ff68;
+    color: #f6f8ff;
+}
+#unlock button:hover { border-color: var(--tone); }
+@media (max-height: 520px) {
+    #unlock button { left: auto; right: max(10px,var(--tg-safe-area-inset-right,0px)); transform:none; bottom:var(--safe-bottom); padding:0 12px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+    #unlock[open]::before { animation: unlock-world 3.7s ease-out both; }
+    #unlock[open] .unlock-copy { animation: unlock-title .55s 1s cubic-bezier(.18,1.4,.33,1) both; }
+    #unlock[open] { animation: unlock-out .22s 3.47s ease-in both; }
+}
+@keyframes unlock-world {
+    from { transform:translate(-50%,-50%) scale(1.32); opacity:0; }
+    32% { opacity:1; }
+}
+@keyframes unlock-title {
+    from { transform:translateY(22px) scale(.83); opacity:0; }
+}
+@keyframes unlock-out { to { opacity:0; } }
+
 #skinShop {
     color: #f6f8ff;
     --pad: clamp(14px, 2.3vw, 32px);

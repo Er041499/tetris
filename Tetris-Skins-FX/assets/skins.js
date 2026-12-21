@@ -1,12 +1,12 @@
 // Game tiles and the showroom share one material library. Only moving layers repaint.
 const skinArt = (() => {
     const styles = [
-        { id:'neon', name:'Кибернеон', price:100, light:'#15f6ff', hero:'T', text:'Неоновые контуры и светящиеся микросхемы.' },
-        { id:'galaxy', name:'Галактика', price:150, light:'#b491ff', hero:'J', text:'Звёздные скопления под космическим стеклом.' },
-        { id:'crystal', name:'Призма', price:200, light:'#77dfff', hero:'S', text:'Ледяные грани с радужными бликами.' },
-        { id:'forge', name:'Кузница', price:250, light:'#ff9b3d', hero:'L', text:'Медная броня с раскалённым сердечником.' },
-        { id:'forest', name:'Лесные огни', price:300, light:'#6bf9a3', hero:'S', text:'Светлячки, молодая листва и капли росы.' },
-        { id:'arcade', name:'Синтвейв', price:350, light:'#ff70b6', hero:'Z', text:'Полосатый закат и помехи старых мониторов.' },
+        { id:'neon', name:'Кибернеон', price:2000, originalPrice:100, light:'#15f6ff', hero:'T', text:'Неоновые контуры и светящиеся микросхемы.' },
+        { id:'galaxy', name:'Галактика', price:3000, originalPrice:150, light:'#b491ff', hero:'J', text:'Звёздные скопления под космическим стеклом.' },
+        { id:'crystal', name:'Призма', price:4000, originalPrice:200, light:'#77dfff', hero:'S', text:'Ледяные грани с радужными бликами.' },
+        { id:'forge', name:'Кузница', price:5000, originalPrice:250, light:'#ff9b3d', hero:'L', text:'Медная броня с раскалённым сердечником.' },
+        { id:'forest', name:'Лесные огни', price:7000, originalPrice:300, light:'#6bf9a3', hero:'S', text:'Светлячки, молодая листва и капли росы.' },
+        { id:'arcade', name:'Синтвейв', price:8000, originalPrice:350, light:'#ff70b6', hero:'Z', text:'Полосатый закат и помехи старых мониторов.' },
         { id:'classic', name:'Зимняя классика', price:0, light:'#89dfff', hero:'O', text:'Праздничные блоки с морозными бликами.' }
     ];
     const cache = new Map();
@@ -209,7 +209,7 @@ const skinArt = (() => {
         paintScreen(s,s.born);
     }
     function step(now) {
-        if (!shop.open || document.hidden || reduced.matches) return;
+        if (!shop.open || document.hidden || reduced.matches || document.getElementById('unlock').open) return;
         frame=requestAnimationFrame(step);
         if (now-last<32) return;
         last=now;
@@ -227,5 +227,5 @@ const skinArt = (() => {
     function celebrate() { celebratoryStart=performance.now(); }
     document.addEventListener('visibilitychange',refresh);
     reduced.addEventListener('change',refresh);
-    return {styles,draw,preview,thumbnail,refresh,celebrate};
+    return {styles,draw,preview,thumbnail,refresh,celebrate,blocks,star};
 })();

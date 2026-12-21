@@ -2,6 +2,7 @@ const skinShop = (() => {
     const {styles, draw: paint, preview} = skinArt;
     const perLine = 10;
     const gift = 150;
+    const coins = value => value.toLocaleString('ru-RU', {useGrouping:true});
     const byId = id => document.getElementById(id);
     const dialog = byId('skinShop');
     const grid = dialog.querySelector('.shop-grid');
@@ -32,8 +33,15 @@ const skinShop = (() => {
     function normalize(data) {
         const owned = styles.filter(s => !s.price ||
             (Array.isArray(data?.owned) && data.owned.includes(s.id))).map(s=>s.id);
+        // Profiles saved before the price change have no receipts.
+        const paid = {};
+        for (const s of styles) {
+            if (!s.price || !owned.includes(s.id)) continue;
+            const price = data?.paid?.[s.id];
+            paid[s.id] = Number.isSafeInteger(price) && price > 0 ? price : s.originalPrice;
+        }
         return {
-            owned,
+            owned, paid,
             earned: Number.isSafeInteger(data?.earned) ? Math.max(0,data.earned) : 0,
             active: owned.includes(data?.active) ? data.active : 'classic',
             changed: Number.isSafeInteger(data?.changed) ? data.changed : 0
@@ -41,15 +49,22 @@ const skinShop = (() => {
     }
     function merge(other) {
         const recent = other.changed > profile.changed ? other : profile;
+        // A stale Telegram client can drop receipt fields. Keep the full
+        // receipt when it exists on either device, counting each skin once.
+        const paid = {...profile.paid};
+        for (const [id,cost] of Object.entries(other.paid)) {
+            paid[id] = Math.max(paid[id] || 0,cost);
+        }
         profile = normalize({
             owned: profile.owned.concat(other.owned),
+            paid,
             earned: Math.max(profile.earned,other.earned),
             active: recent.active,
             changed: recent.changed
         });
     }
     function balance() {
-        const spent = styles.reduce((cost,s)=>cost+(profile.owned.includes(s.id)?s.price:0),0);
+        const spent = Object.values(profile.paid).reduce((sum,cost)=>sum+cost,0);
         return Math.max(0, gift + profile.earned - spent);
     }
     function saveLocal() {
@@ -125,6 +140,7 @@ const skinShop = (() => {
         if (previous) grid.querySelector('[data-skin="'+previous.id+'"]')?.focus();
     }
     function goBack() {
+        if (unlockScene.skip()) return;
         if (selected) showList();
         else dialog.close();
     }
@@ -183,7 +199,7 @@ const skinShop = (() => {
         else el.replaceChildren(icon,text);
     }
     function render() {
-        byId('coins').textContent = balance().toLocaleString('ru-RU');
+        byId('coins').textContent = coins(balance());
         myTab.textContent = 'Коллекция · ' + profile.owned.length;
         myTab.setAttribute('aria-pressed',String(mine));
         allTab.setAttribute('aria-pressed',String(!mine));
@@ -199,12 +215,12 @@ const skinShop = (() => {
             const active = profile.active===s.id;
             detail.querySelector('h3').textContent = s.name;
             detail.querySelector('p').textContent = !owned && missing>0
-                ? 'Не хватает '+missing+' монет. За каждую линию получишь ещё '+perLine+'.'
+                ? 'Не хватает '+coins(missing)+' монет. За каждую линию получишь ещё '+perLine+'.'
                 : s.text;
             action.disabled = active || (!owned && missing>0);
             action.classList.toggle('equipped',active);
             if (owned) action.textContent = active ? '✓ Выбран' : 'Применить';
-            else coinLabel(action, 'Купить за '+s.price);
+            else coinLabel(action, 'Купить за '+coins(s.price));
             action.setAttribute('aria-label',action.textContent+(owned?'':' монет'));
             return;
         }
@@ -217,7 +233,7 @@ const skinShop = (() => {
             card.classList.toggle('equipped',active);
             const status = card.querySelector('.skin-status');
             if (owned) status.textContent = active ? '✓ Выбран' : 'В коллекции';
-            else coinLabel(status,String(s.price));
+            else coinLabel(status,coins(s.price));
             card.setAttribute('aria-label',s.name+', '+status.textContent+(owned?'': ' монет'));
         }
     }
@@ -242,6 +258,7 @@ const skinShop = (() => {
         if(buying) {
             if(balance()<s.price) return;
             profile.owned.push(s.id);
+            profile.paid[s.id] = s.price;
         }
         profile.active=s.id;
         profile.changed=Math.max(Date.now(),profile.changed+1);
@@ -249,12 +266,15 @@ const skinShop = (() => {
         refreshPreviews();
         render();
         feedback(true);
+        back.focus({preventScroll:true});
+        if (buying) {
+            unlockScene.play(s,currentKey);
+            return;
+        }
         skinArt.celebrate();
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            const target=buying?dialog.querySelector('.wallet'):action;
-            target.animate([{transform:'scale(1)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],{duration:380});
+            action.animate([{transform:'scale(1)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],{duration:380});
         }
-        if (action.disabled) back.focus({preventScroll:true});
     };
     allTab.onclick=()=>{ mine=false; render(); };
     myTab.onclick=()=>{ mine=true; render(); };
@@ -273,6 +293,7 @@ const skinShop = (() => {
     });
     dialog.addEventListener('cancel',event=>{event.preventDefault();goBack();});
     dialog.addEventListener('close',()=>{
+        unlockScene.skip();
         if (nativeBack) {
             nativeBack.offClick(goBack);
             nativeBack.hide();

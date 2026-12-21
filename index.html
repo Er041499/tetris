@@ -468,10 +468,10 @@
         .music-option[aria-pressed="true"]::before { content: '✓'; }
         .music-option small { display: block; color: #c6bed3; margin-top: 3px; }
     </style>
-    <link rel="stylesheet" href="./assets/match.css">
-    <link rel="stylesheet" href="./assets/christmas.css">
-    <link rel="stylesheet" href="./assets/shop.css">
-    <script defer src="./assets/snow.js"></script>
+    <link rel="stylesheet" href="./Tetris-Skins-FX/assets/match.css">
+    <link rel="stylesheet" href="./Tetris-Skins-FX/assets/christmas.css">
+    <link rel="stylesheet" href="./Tetris-Skins-FX/assets/shop.css?v=2">
+    <script defer src="./Tetris-Skins-FX/assets/snow.js"></script>
 </head>
 <body>
     <!-- Local SVG sprite for file:// and Telegram. Lucide ISC, see assets/icons/LICENSE. -->
@@ -567,7 +567,7 @@
 
         <section id="startOverlay" class="launch" aria-labelledby="startTitle">
             <div class="launch-content">
-                <h2 id="startTitle"><img src="./assets/winter-title.svg" alt="Neon Tetris" width="654" height="354"></h2>
+                <h2 id="startTitle"><img src="./Tetris-Skins-FX/assets/winter-title.svg" alt="Neon Tetris" width="654" height="354"></h2>
                 <p class="edition">Рождественское издание</p>
                 <div class="menu">
                     <button type="button" id="startBtn" class="launch-play">
@@ -716,11 +716,20 @@
         </section>
         <div id="shopNotice" role="status"></div>
     </dialog>
+    <dialog id="unlock" aria-labelledby="unlockName" aria-describedby="unlockResult">
+        <canvas aria-hidden="true"></canvas>
+        <div class="unlock-copy">
+            <p id="unlockResult">Скин открыт</p>
+            <h2 id="unlockName"></h2>
+        </div>
+        <button type="button" autofocus>Пропустить</button>
+    </dialog>
+
     <audio id="musicPlayer" preload="none" loop></audio>
     <dialog class="dialog" id="musicDialog" aria-labelledby="musicHeading">
         <div class="dialog-head"><h2 id="musicHeading">Фоновая музыка</h2><button class="tool" id="musicClose" type="button" aria-label="Закрыть">×</button></div>
         <button class="music-option" data-track="" aria-pressed="true">Выключена</button>
-        <button class="music-option" data-track="./assets/audio/winter-waltz.wav" aria-pressed="false"><span>Зимний вальс<small>Рождественская шкатулка</small></span></button>
+        <button class="music-option" data-track="./Tetris-Skins-FX/assets/audio/winter-waltz.wav" aria-pressed="false"><span>Зимний вальс<small>Рождественская шкатулка</small></span></button>
         <button class="music-option" data-track="./assets/audio/mommy-comforts.mp3" aria-pressed="false"><span>Mommy Comforts You From Bullying<small>Mommy ASMR</small></span></button>
         <button class="music-option" data-track="./assets/audio/ark-patrol-let-go.mp3" aria-pressed="false"><span>Let Go<small>Ark Patrol · Veronika Redd</small></span></button>
         <p id="musicMessage" role="status"></p>
@@ -762,10 +771,13 @@
             }
 
             init() {
-                if (!this.ctx) {
+                if (!this.enabled) return;
+                try {
                     const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    this.ctx = new AudioContext();
-                }
+                    if (!AudioContext) return;
+                    if (!this.ctx || this.ctx.state === 'closed') this.ctx = new AudioContext();
+                    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+                } catch { /* Audio may be unavailable in a WebView. Keep the game playable. */ }
             }
 
             playTone(freq, duration, type = 'sine', gainVal = 0.1) {
@@ -852,7 +864,22 @@
         // State Variables
         let board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
         let score = 0;
-        let highScore = localStorage.getItem('tetris_high_score') || 0;
+        let highScore = readBest();
+        function readBest() {
+            try { return Number(localStorage.getItem('tetris_high_score')) || 0; }
+            catch { return 0; }
+        }
+        function rememberBest(value) {
+            const best = Number(value);
+            if (!Number.isSafeInteger(best) || best <= highScore) return;
+            const stored = readBest();
+            highScore = Math.max(best, stored);
+            if (highScore > stored) {
+                try { localStorage.setItem('tetris_high_score', String(highScore)); }
+                catch { /* Score submission is independent of device storage. */ }
+            }
+            updateStats();
+        }
         let lines = 0;
         let level = 1;
         let gameOver = false;
@@ -1118,10 +1145,7 @@
                     saveTimer=setTimeout(()=>saveRound(false),1200);
                 }
 
-                if (score > highScore) {
-                    highScore = score;
-                    localStorage.setItem('tetris_high_score', highScore);
-                }
+                if (score > highScore) rememberBest(score);
 
                 // Level Up every 10 lines
                 level = Math.floor(lines / LINES_PER_LEVEL) + 1;
@@ -1427,58 +1451,6 @@
         document.getElementById('endGameBtnHeader').addEventListener('click', endGame);
         document.getElementById('endGamePauseBtn').addEventListener('click', endGame);
 
-        const musicPlayer = document.getElementById('musicPlayer');
-        const musicDialog = document.getElementById('musicDialog');
-        const musicButtons = document.querySelectorAll('.music-open');
-        const tracks = musicDialog.querySelectorAll('[data-track]');
-        for (const button of musicButtons) {
-            button.addEventListener('click', () => {
-                releaseControl();
-                musicDialog.showModal();
-                musicDialog.querySelector('[aria-pressed="true"]').focus();
-            });
-        }
-        document.getElementById('musicClose').addEventListener('click', () => musicDialog.close());
-        let musicRequest = 0;
-        const musicMessage = document.getElementById('musicMessage');
-        function markMusicChoice(src) {
-            for (const item of tracks) item.setAttribute('aria-pressed', String(item.dataset.track === src));
-            for (const button of musicButtons) button.toggleAttribute('data-active', Boolean(src));
-        }
-        for (const track of tracks) {
-            track.addEventListener('click', async () => {
-                const src = track.dataset.track;
-                const request = ++musicRequest;
-                musicMessage.textContent = '';
-                if (!src) {
-                    musicPlayer.pause();
-                    musicPlayer.removeAttribute('src');
-                    musicPlayer.load();
-                } else {
-                    if (musicPlayer.getAttribute('src') !== src) musicPlayer.src = src;
-                    try {
-                        await musicPlayer.play();
-                    } catch {
-                        if (request !== musicRequest) return;
-                        markMusicChoice('');
-                        musicMessage.textContent = 'Не удалось включить трек. Нажми на него ещё раз.';
-                        return;
-                    }
-                }
-                if (request !== musicRequest) return;
-                markMusicChoice(src);
-                musicDialog.close();
-            });
-        }
-
-        // Sound Toggle Button
-        const soundToggleBtn = document.getElementById('soundToggleBtn');
-        soundToggleBtn.addEventListener('click', () => {
-            sound.init();
-            sound.enabled = !sound.enabled;
-            soundToggleBtn.setAttribute('aria-pressed', String(sound.enabled));
-        });
-
         // Controls Modal Listeners
         document.getElementById('controlsModalBtn').addEventListener('click', () => {
             releaseControl();
@@ -1539,11 +1511,7 @@
             const payload={action:final?'submit':'checkpoint',score,lines,gameId:key};
             try {
                 const res=await api(payload);
-                if(res.ok && res.best>highScore){
-                    highScore=res.best;
-                    localStorage.setItem('tetris_high_score',String(highScore));
-                    updateStats();
-                }
+                if (res.ok) rememberBest(res.best);
                 if(!final || key!==roundKey)return;
                 if(!res.ok){
                     info.textContent=res.error==='auth'?'Профиль не подтверждён. Открой игру заново через бота.':
@@ -1570,6 +1538,7 @@
                 list.replaceChildren();
                 status.textContent = res.top.length ? '' : 'Пока нет результатов';
                 if(!res.me && res.profile==='auth')me.textContent='Не удалось подтвердить профиль Telegram.';
+                if (res.me) rememberBest(res.me.best);
                 if (res.me) me.textContent = 'Ваше место: #' + res.me.rank + ' · рекорд ' + res.me.best;
                 res.top.forEach(function (p, i) {
                     const li = document.createElement('li');
@@ -1595,15 +1564,17 @@
         // Подтягиваем рекорд игрока с сервера
         if (tg && tg.initData) {
             api({ action: 'top' }).then(function (res) {
-                if (res.me && res.me.best > highScore) { highScore = res.me.best; updateStats(); }
+                if (res.me) rememberBest(res.me.best);
             }).catch(function () {});
         }
 
     </script>
-    <script src="./assets/materials.js"></script>
-    <script src="./assets/skins.js"></script>
-    <script src="./assets/shop.js"></script>
-    <script src="./assets/game-fx.js"></script>
+    <script src="./Tetris-Skins-FX/assets/music.js"></script>
+    <script src="./Tetris-Skins-FX/assets/materials.js"></script>
+    <script src="./Tetris-Skins-FX/assets/skins.js?v=2"></script>
+    <script src="./Tetris-Skins-FX/assets/unlock.js"></script>
+    <script src="./Tetris-Skins-FX/assets/shop.js?v=2"></script>
+    <script src="./Tetris-Skins-FX/assets/game-fx.js"></script>
     <script>draw();</script>
 </body>
 </html>
